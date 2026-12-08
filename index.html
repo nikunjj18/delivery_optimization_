@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery Cost Optimizer – Transportation Model</title>
+<link rel="stylesheet" href="style.css?v=4"></head><body>
+<header><h1>Delivery Route Optimization</h1><p>Transportation model solved as a Linear Program · Initial solution → MODI optimization</p></header>
+<nav id="nav"></nav>
+<main>
+<section id="t0"><h2>1. Problem statement</h2>
+<p>A delivery company stores products in several <b>warehouses</b> (limited supply) and must serve several <b>customer zones</b> (known demand). Shipping one unit on each route has a different cost. Decide <b>how many units to ship on every route</b> so that all demand is met at <b>minimum total transportation cost</b>. We use a transportation model (not full vehicle routing).</p>
+<div class="grid2"><div class="card"><h3>2. Decision variables</h3><p id="dv"></p></div>
+<div class="card"><h3>3. Objective function</h3><p id="obj" class="math"></p></div></div>
+<div class="grid2"><div class="card"><h3>4. Constraints</h3><p id="con" class="math"></p></div>
+<div class="card"><h3>5. Mathematical formulation (LP)</h3><p id="lp" class="math"></p></div></div>
+<div class="card"><h3>6. Solution methodology & tool</h3><ol><li><b>Balance</b> the problem (add a dummy warehouse/customer with cost 0 if total supply ≠ total demand).</li>
+<li><b>Initial feasible solution</b> using Northwest-Corner, Least-Cost or Vogel's Approximation (VAM).</li>
+<li><b>Optimize with MODI (u-v method)</b>, the simplex method specialised for transportation: compute u, v → reduced costs Δ = c − u − v → if any Δ&lt;0 pivot along a closed loop → repeat until all Δ ≥ 0.</li>
+<li>Tool: JavaScript (this web app, all algorithms hand-coded). The same LP can be cross-checked in Excel Solver / Python <code>scipy.optimize.linprog</code>.</li></ol></div></section>
+
+<section id="t1"><h2>Model & data (editable)</h2><p class="hint">Change any name, cost, supply or demand. Everything recomputes live. Unbalanced data is handled automatically.</p>
+<div id="inputs"></div><div class="row"><button onclick="resize(1,0)">+ Warehouse</button><button onclick="resize(-1,0)">− Warehouse</button><button onclick="resize(0,1)">+ Customer</button><button onclick="resize(0,-1)">− Customer</button><button onclick="reset()">Reset sample data</button></div></section>
+
+<section id="t2"><h2>7. Implementation – step by step</h2>
+<div class="row" id="seg"></div>
+<div class="row"><label id="startl">MODI starts from <select id="mstart"><option value="nwc">Northwest Corner</option><option value="lcm">Least Cost</option><option value="vam">VAM</option></select></label>
+<button id="prev">◀ Prev</button><button id="play">▶ Play</button><button id="next">Next ▶</button><input type="range" id="sl" min="0" value="0"></div>
+<div class="grid2 wide"><div><div id="ftitle" class="ftitle"></div><p id="fdesc"></p><div id="ftbl"></div><div class="legend"><i class="e"></i>entering cell <i class="p"></i>+ in loop <i class="m"></i>− in loop <i class="b"></i>basic (allocated)</div></div>
+<div><div id="fnet"></div><div id="fcost" class="big"></div></div></div></section>
+
+<section id="t3"><h2>8. Optimal solution & 9. Interpretation</h2><div id="kpis" class="kpis"></div>
+<div class="grid2 wide"><div><h3>Optimal shipment plan (units)</h3><div id="otbl"></div><h3>Route list</h3><div id="routes"></div></div><div><h3>Network view (line thickness = units)</h3><div id="onet"></div></div></div>
+<div class="card"><h3>Interpretation</h3><div id="interp"></div></div></section>
+
+<section id="t4"><h2>10. What-if / sensitivity analysis</h2><p class="hint">Pick a parameter, drag the slider and watch the optimal cost and plan change. The curve shows optimal cost across the whole range.</p>
+<div class="row"><select id="wp"></select><input type="range" id="ws"><b id="wv"></b><button id="wb">Block this route</button></div>
+<div class="grid2 wide"><div><div id="wk" class="kpis"></div><div id="wt"></div></div><div><div id="wc"></div><p id="wn"></p></div></div></section>
+
+<section id="t5"><h2>12. Comparison & 11. Limitations</h2><div id="cmp"></div>
+<div class="card"><h3>Limitations</h3><ul><li>Single product, single period; costs are assumed <b>linear</b> in units (no volume discounts, no fixed charges).</li><li>No vehicle capacity, driver hours, time windows or multi-stop routing (a full VRP is NP-hard and needs heuristics).</li><li>Cost per unit and demand are treated as certain; real demand and fuel prices fluctuate.</li><li>Solutions are integers only because supplies/demands are integers (transportation LP property).</li><li>Alternative optimal solutions may exist (a Δ = 0 on an unused route signals this).</li></ul></div></section>
+</main><script src="app.js?v=4"></script></body></html>
